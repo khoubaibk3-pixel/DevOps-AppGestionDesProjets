@@ -5,12 +5,17 @@ import org.mockito.ArgumentCaptor;
 import tn.esprit.backend.dto.EntrepriseDto;
 import tn.esprit.backend.dto.EquipeDto;
 import tn.esprit.backend.dto.ProjetDto;
+import tn.esprit.backend.dto.ProjetDetailleDto;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
+import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.service.IEntrepriseService;
 import tn.esprit.backend.service.IEquipeService;
 import tn.esprit.backend.service.IProjetService;
+import tn.esprit.backend.service.IProjetDetailleService;
+
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -118,6 +123,46 @@ class ControllerDtoMappingTests {
         assertEquals(new ProjetDto(30L, "Migration"), response);
     }
 
+    @Test
+    void addProjetDetailleMapsRequestAndResponse() {
+        IProjetDetailleService service = mock(IProjetDetailleService.class);
+        LocalDate dateDebut = LocalDate.of(2026, 12, 3);
+        ProjetDetaille saved = projetDetaille(40L, "API", "Java", 1250.0, dateDebut);
+        when(service.addProjetDetaille(any(ProjetDetaille.class))).thenReturn(saved);
+
+        ProjetDetailleDto response = new ProjetDetailleController(service).addProjetDetaille(
+                new ProjetDetailleDto(null, "API", "Java", 1250.0, dateDebut));
+
+        ArgumentCaptor<ProjetDetaille> captor = ArgumentCaptor.forClass(ProjetDetaille.class);
+        verify(service).addProjetDetaille(captor.capture());
+        assertNull(captor.getValue().getId());
+        assertEquals("API", captor.getValue().getDescription());
+        assertEquals("Java", captor.getValue().getTechnologie());
+        assertEquals(1250.0, captor.getValue().getCoutProvisoire());
+        assertEquals(dateDebut, captor.getValue().getDateDebut());
+        assertEquals(new ProjetDetailleDto(40L, "API", "Java", 1250.0, dateDebut), response);
+    }
+
+    @Test
+    void updateProjetDetailleMapsRequestAndResponse() {
+        IProjetDetailleService service = mock(IProjetDetailleService.class);
+        LocalDate dateDebut = LocalDate.of(2026, 12, 3);
+        ProjetDetaille saved = projetDetaille(40L, "API", "Java", 1250.0, dateDebut);
+        when(service.updateProjetDetaille(any(ProjetDetaille.class))).thenReturn(saved);
+
+        ProjetDetailleDto response = new ProjetDetailleController(service).updateProjetDetaille(
+                new ProjetDetailleDto(40L, "API", "Java", 1250.0, dateDebut));
+
+        ArgumentCaptor<ProjetDetaille> captor = ArgumentCaptor.forClass(ProjetDetaille.class);
+        verify(service).updateProjetDetaille(captor.capture());
+        assertEquals(40L, captor.getValue().getId());
+        assertEquals("API", captor.getValue().getDescription());
+        assertEquals("Java", captor.getValue().getTechnologie());
+        assertEquals(1250.0, captor.getValue().getCoutProvisoire());
+        assertEquals(dateDebut, captor.getValue().getDateDebut());
+        assertEquals(new ProjetDetailleDto(40L, "API", "Java", 1250.0, dateDebut), response);
+    }
+
     private static Entreprise entreprise(Long id, String nom, String adresse) {
         Entreprise entreprise = new Entreprise();
         entreprise.setId(id);
@@ -140,5 +185,20 @@ class ControllerDtoMappingTests {
         projet.setId(id);
         projet.setSujet(sujet);
         return projet;
+    }
+
+    private static ProjetDetaille projetDetaille(
+            Long id,
+            String description,
+            String technologie,
+            Double coutProvisoire,
+            LocalDate dateDebut) {
+        ProjetDetaille projetDetaille = new ProjetDetaille();
+        projetDetaille.setId(id);
+        projetDetaille.setDescription(description);
+        projetDetaille.setTechnologie(technologie);
+        projetDetaille.setCoutProvisoire(coutProvisoire);
+        projetDetaille.setDateDebut(dateDebut);
+        return projetDetaille;
     }
 }

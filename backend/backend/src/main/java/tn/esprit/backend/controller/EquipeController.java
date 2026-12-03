@@ -13,7 +13,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/equipe")
 @AllArgsConstructor
-@CrossOrigin("*")
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "false")
 public class EquipeController {
 
     IEquipeService equipeService;

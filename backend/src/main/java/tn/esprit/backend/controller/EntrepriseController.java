@@ -11,7 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/entreprise")
 @AllArgsConstructor
-@CrossOrigin("*")
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "false")
 public class EntrepriseController {
 
     IEntrepriseService entrepriseService;

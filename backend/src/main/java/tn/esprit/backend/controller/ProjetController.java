@@ -3,6 +3,7 @@ package tn.esprit.backend.controller;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.backend.entity.Projet;
+import tn.esprit.backend.dto.ProjetDto;
 import tn.esprit.backend.service.IProjetService;
 
 import java.util.List;
@@ -16,13 +17,13 @@ public class ProjetController {
     IProjetService projetService;
 
     @PostMapping("/add")
-    public Projet addProjet(@RequestBody Projet projet) {
-        return projetService.addProjet(projet);
+    public ProjetDto addProjet(@RequestBody ProjetDto projetDto) {
+        return toDto(projetService.addProjet(toEntity(projetDto)));
     }
 
     @PutMapping("/update")
-    public Projet updateProjet(@RequestBody Projet projet) {
-        return projetService.updateProjet(projet);
+    public ProjetDto updateProjet(@RequestBody ProjetDto projetDto) {
+        return toDto(projetService.updateProjet(toEntity(projetDto)));
     }
 
     @DeleteMapping("/delete/{id}")
@@ -38,5 +39,16 @@ public class ProjetController {
     @GetMapping("/all")
     public List<Projet> getAllProjets() {
         return projetService.getAllProjets();
+    }
+
+    private Projet toEntity(ProjetDto projetDto) {
+        Projet projet = new Projet();
+        projet.setId(projetDto.id());
+        projet.setSujet(projetDto.sujet());
+        return projet;
+    }
+
+    private ProjetDto toDto(Projet projet) {
+        return new ProjetDto(projet.getId(), projet.getSujet());
     }
 }

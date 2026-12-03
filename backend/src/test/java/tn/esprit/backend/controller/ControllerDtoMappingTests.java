@@ -16,6 +16,7 @@ import tn.esprit.backend.service.IProjetService;
 import tn.esprit.backend.service.IProjetDetailleService;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,6 +25,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ControllerDtoMappingTests {
+
+    @Test
+    void entrepriseControllerDelegatesReadAndDeleteEndpoints() {
+        IEntrepriseService service = mock(IEntrepriseService.class);
+        Entreprise entreprise = entreprise(10L, "Acme", "Paris");
+        List<Entreprise> entreprises = List.of(entreprise);
+        when(service.getEntrepriseById(10L)).thenReturn(entreprise);
+        when(service.getAllEntreprises()).thenReturn(entreprises);
+        EntrepriseController controller = new EntrepriseController(service);
+
+        assertSame(entreprise, controller.getEntrepriseById(10L));
+        assertSame(entreprises, controller.getAllEntreprises());
+        controller.deleteEntreprise(10L);
+
+        verify(service).deleteEntreprise(10L);
+    }
 
     @Test
     void addEntrepriseMapsRequestAndResponse() {
@@ -94,6 +111,28 @@ class ControllerDtoMappingTests {
     }
 
     @Test
+    void equipeControllerDelegatesReadAssignmentAndDeleteEndpoints() {
+        IEquipeService service = mock(IEquipeService.class);
+        Equipe equipe = equipe(20L, "Platform", "Cloud", null);
+        List<Equipe> equipes = List.of(equipe);
+        when(service.getEquipeById(20L)).thenReturn(equipe);
+        when(service.getAllEquipes()).thenReturn(equipes);
+        when(service.getEquipesByEntreprise(10L)).thenReturn(equipes);
+        when(service.assignEquipeToEntreprise(20L, 10L)).thenReturn(equipe);
+        when(service.assignEquipeToProjet(20L, 30L)).thenReturn(equipe);
+        EquipeController controller = new EquipeController(service);
+
+        assertSame(equipe, controller.getEquipeById(20L));
+        assertSame(equipes, controller.getAllEquipes());
+        assertSame(equipes, controller.getEquipesByEntreprise(10L));
+        assertSame(equipe, controller.assignEquipeToEntreprise(20L, 10L));
+        assertSame(equipe, controller.assignEquipeToProjet(20L, 30L));
+        controller.deleteEquipe(20L);
+
+        verify(service).deleteEquipe(20L);
+    }
+
+    @Test
     void addProjetMapsRequestAndResponse() {
         IProjetService service = mock(IProjetService.class);
         Projet saved = projet(30L, "Migration");
@@ -121,6 +160,43 @@ class ControllerDtoMappingTests {
         assertEquals(30L, captor.getValue().getId());
         assertEquals("Migration", captor.getValue().getSujet());
         assertEquals(new ProjetDto(30L, "Migration"), response);
+    }
+
+    @Test
+    void projetControllerDelegatesReadAndDeleteEndpoints() {
+        IProjetService service = mock(IProjetService.class);
+        Projet projet = projet(30L, "Migration");
+        List<Projet> projets = List.of(projet);
+        when(service.getProjetById(30L)).thenReturn(projet);
+        when(service.getAllProjets()).thenReturn(projets);
+        ProjetController controller = new ProjetController(service);
+
+        assertSame(projet, controller.getProjetById(30L));
+        assertSame(projets, controller.getAllProjets());
+        controller.deleteProjet(30L);
+
+        verify(service).deleteProjet(30L);
+    }
+
+    @Test
+    void projetDetailleControllerDelegatesReadAssignmentAndDeleteEndpoints() {
+        IProjetDetailleService service = mock(IProjetDetailleService.class);
+        ProjetDetaille projetDetaille = projetDetaille(
+                40L, "API", "Java", 1250.0, LocalDate.of(2026, 12, 3));
+        List<ProjetDetaille> projetsDetailles = List.of(projetDetaille);
+        when(service.getProjetDetailleById(40L)).thenReturn(projetDetaille);
+        when(service.getAllProjetsDetailles()).thenReturn(projetsDetailles);
+        when(service.getProjetDetaillesByProjet(30L)).thenReturn(projetsDetailles);
+        when(service.assignProjetDetailleToProjet(40L, 30L)).thenReturn(projetDetaille);
+        ProjetDetailleController controller = new ProjetDetailleController(service);
+
+        assertSame(projetDetaille, controller.getProjetDetailleById(40L));
+        assertSame(projetsDetailles, controller.getAllProjetsDetailles());
+        assertSame(projetsDetailles, controller.getProjetDetaillesByProjet(30L));
+        assertSame(projetDetaille, controller.assignProjetDetailleToProjet(40L, 30L));
+        controller.deleteProjetDetaille(40L);
+
+        verify(service).deleteProjetDetaille(40L);
     }
 
     @Test
